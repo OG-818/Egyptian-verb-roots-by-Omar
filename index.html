@@ -10,8 +10,8 @@ body{margin:0;min-height:100vh;font-family:"Segoe UI",system-ui,sans-serif;color
 .grp{display:flex;flex-direction:column;margin-left:14px}
 .gl{font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:#64748b;border-bottom:1px solid #aeb6c3;text-align:center;padding-bottom:3px;margin-bottom:4px}
 .gt{display:flex;gap:4px;align-items:flex-end}
-.clip{border:0;cursor:pointer;font-weight:700;font-size:.95rem;color:#fff;padding:10px 20px;border-radius:14px 14px 0 0;background:linear-gradient(135deg,var(--c1),var(--c2) 60%,var(--c3))}
-.clip.on{padding:15px 26px 12px;font-size:1rem;box-shadow:0 -3px 8px #0002}
+.clip{border:0;cursor:pointer;font-weight:700;font-size:.95rem;color:#fff;padding:0 8px;width:144px;height:40px;flex:0 0 auto;white-space:nowrap;display:flex;align-items:center;justify-content:center;border-radius:14px 14px 0 0;background:linear-gradient(135deg,var(--c1),var(--c2) 60%,var(--c3))}
+.clip.on{width:164px;height:50px;padding:0 8px;font-size:1rem;box-shadow:0 -3px 8px #0002}
 .card{background:#ffffffe6;border:1px solid #cfd5df;border-radius:6px 18px 18px 18px;position:relative;z-index:1;padding:16px;box-shadow:0 10px 30px #0b1f4433}
 h1{margin:0 0 8px;font-size:1.5rem;color:var(--c1)}
 .tag{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;line-height:1;border-radius:10px;padding:8px 12px 9px;color:#fff;background:linear-gradient(135deg,var(--c1),var(--c2) 60%,var(--c3))}
@@ -39,7 +39,7 @@ tr.live td{outline:2px solid var(--c1);outline-offset:-2px}
 .add input{padding:10px;border:1px solid #aeb6c3;border-radius:10px;font-size:1.1rem;min-width:180px;flex:1}
 .add input.ar{direction:rtl;font-size:1.4rem}
 h1.top{margin:0 0 12px;font-size:1.9rem;font-weight:800;color:#0b1f44;white-space:nowrap}
-.sig{font-family:"Segoe Script","Lucida Handwriting","Snell Roundhand","Brush Script MT","Apple Chancery",cursive;font-weight:400;font-style:italic;font-size:1.25em;margin-left:2px;background:linear-gradient(90deg,#0b1f44,#6b7893);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sig{font-family:"Segoe Script","Lucida Handwriting","Snell Roundhand","Brush Script MT","Apple Chancery",cursive;font-weight:400;font-style:italic;font-size:1.25em;margin-left:2px;background:linear-gradient(135deg,#4a0c1f,#7d1a38 60%,#a9aebb);-webkit-background-clip:text;background-clip:text;color:transparent}
 .srch{display:flex;gap:8px;margin-bottom:18px;align-items:stretch}.srch .btn{flex:0 0 auto;border-radius:10px;background:linear-gradient(135deg,#0b1f44,#1b3566 60%,#6b7893)}
 .srch input{flex:1;padding:12px 14px;border:1px solid #aeb6c3;border-radius:12px;font-size:1.05rem;background:#ffffffe6}
 .ov{position:fixed;inset:0;background:#0b1f4499;display:flex;align-items:flex-start;justify-content:center;padding:28px 12px;overflow:auto;z-index:50}
@@ -100,9 +100,14 @@ function pastExample(group,ri,ei,word){
   out+='<button class="btn" data-a="pplay" data-g="'+group+'" data-i="'+ri+'" data-e="'+ei+'"'+(recording?'':' disabled')+'>▶ Play</button></div>';
   return out;
 }
+function adj(s){let t=String(s),i=t.indexOf(';'),a,b;
+ if(i<0){const j=t.indexOf(' unless ');if(j<0)return esc(t);a=t.slice(0,j);b=t.slice(j+1)}else{a=t.slice(0,i);b=t.slice(i+1)}
+ a=esc(a.trimEnd()).replace(/^(Long )(a)( sound in the middle shifts to short )([a-z])( sound)$/,'$1<strong>$2</strong>$3<strong>$4</strong>$5').replace(/^(The long )(a)( sound at the end is replaced with a long )(e)( sound)$/,'$1<strong>$2</strong>$3<strong>$4</strong>$5').replace(/^(Add an )(e)( bridge.*)$/,'$1<strong>$2</strong>$3');
+ return a+'; <u>'+esc(b.trim())+'</u>';
+}
 function renderPast(){
  if(!D.past||!D.past.regular||!D.past.hollow||!D.past.weak||!D.past.double){document.getElementById('main').innerHTML='<div class="card th-p"><h2>Past Conjugation data unavailable</h2><p>Please re-export the updated file.</p></div>';return;}
- let h='<div class="clips">'+tabBtn(TABS[0])+'<div class="grp"><span class="gl">Irregular verbs</span><div class="gt">'+TABS.slice(1).map(tabBtn).join('')+'</div></div></div><div class="card th-p"><h1>Egyptian <span class="tag">Past Conjugation</span></h1><p class="past-intro">Past-tense patterns and examples. Record audio for the Arabic examples only; pronouns and pattern labels have no recording controls.</p>';
+ let h='<div class="clips">'+tabBtn(TABS[0])+'<div class="grp"><div class="gt">'+tabBtn(TABS[1])+'</div></div><div class="grp"><span class="gl">Irregular verbs</span><div class="gt">'+TABS.slice(2).map(tabBtn).join('')+'</div></div></div><div class="card th-p"><h1>Egyptian <span class="tag">Past Conjugation</span></h1>';
  if(!stu)h+='<div class="bar"><button class="btn big" data-a="exp">Export student version</button></div>';
  const p=D.past;
  const reg=p.regular;h+='<section class="past-section"><h2>'+reg.title+'</h2><p class="past-steps-title">Past tense conjugation steps:</p><ol class="past-steps"><li>Choose the pronoun</li><li>Get the verb root</li><li>Is it regular? If not, then adjust</li><li>Add the suffix</li></ol><div style="overflow-x:auto"><table class="past-table"><thead><tr><th>English meaning</th><th>Arabic pronoun</th><th>Suffix pattern</th><th>Example — كتب</th></tr></thead><tbody>';
@@ -110,14 +115,14 @@ function renderPast(){
  h+='</tbody></table></div></section>';
  const groups=[['hollow','I (أنا)','She (هي)','They (هم)'],['weak','I (أنا)','She (هي)','They (هم)'],['double','I (أنا)','She (هي)','They (هم)']];
  groups.forEach(([g,c1,c2,c3])=>{const x=p[g];let note=x.note;if(g==='hollow')note='For hollow verbs, <strong>He, she &amp; they</strong> do not take the middle-vowel adjustment; the other pronouns follow the adjustment.';else if(g==='weak')note='For weak-ended verbs, <strong>He, She &amp; They</strong> do not take a final replacement (the long a sound at the end drops but no replacement).';else if(g==='double')note='For double-ended verbs, <strong>He, she &amp; They</strong> do not need a bridge vowel before the suffix.';h+='<section class="past-section"><h2>'+x.title+'</h2><p class="past-note">'+note+'</p><div style="overflow-x:auto"><table class="past-table"><thead><tr><th>Verb root (He form)</th><th>English</th><th>'+c1+'</th><th>'+c2+'</th><th>'+c3+'</th><th>Adjustment</th></tr></thead><tbody>';
- x.rows.forEach((r,i)=>{h+='<tr><td class="ar" lang="ar">'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td>'+pastExample(g,i,0,r[6])+'</td><td>'+pastExample(g,i,1,r[7])+'</td><td>'+pastExample(g,i,2,r[8])+'</td><td class="adjust">'+esc(r[5])+'</td></tr>'});
+ x.rows.forEach((r,i)=>{h+='<tr><td class="ar" lang="ar">'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td>'+pastExample(g,i,0,r[6])+'</td><td>'+pastExample(g,i,1,r[7])+'</td><td>'+pastExample(g,i,2,r[8])+'</td><td class="adjust">'+adj(r[5])+'</td></tr>'});
  h+='</tbody></table></div></section>'});
  h+='</div>';document.getElementById('main').innerHTML=h;
 }
 function render(){
   if(cur==='p'){renderPast();document.getElementById('modal').innerHTML='';return;}
   const t=TABS.find(x=>x.id===cur),its=D.items[cur],n=its.filter(i=>i[2]).length,dr=draft[cur];
-  let h='<div class="clips">'+tabBtn(TABS[0])+'<div class="grp"><span class="gl">Irregular verbs</span><div class="gt">'+TABS.slice(1).map(tabBtn).join('')+'</div></div></div>';
+  let h='<div class="clips">'+tabBtn(TABS[0])+'<div class="grp"><div class="gt">'+tabBtn(TABS[1])+'</div></div><div class="grp"><span class="gl">Irregular verbs</span><div class="gt">'+TABS.slice(2).map(tabBtn).join('')+'</div></div></div>';
   h+='<div class="card th-'+cur+'"><h1>Egyptian <span class="tag">'+t.box+'</span> Verb Roots</h1><p class="sub">'+(stu?'Press Play to hear each verb. You can add your own verbs at the bottom.':'Record each word, then export the student version. Keep this tab open until you export.')+'</p>';
   if(!stu)h+='<div class="bar"><button class="btn big" data-a="exp">Export student version</button></div>';
   h+='<table>'+head(t,stu?'Listen':'Recording')+'<tbody>'+its.map((v,i)=>rowHTML(cur,i)).join('')+'</tbody></table>';
@@ -145,7 +150,7 @@ async function rec(key,done){
 }
 let cp=null;const play=u=>{if(cp)cp.pause();cp=new Audio(u);cp.play()};
 function search(){const v=document.getElementById('sq').value;if(!norm(v))return;pop=v;render()}
-root.innerHTML='<h1 class="top">Egyptian verb roots by <span class="sig">Omar</span></h1><div class="srch"><input id="sq" placeholder="Search a verb in Arabic or English"><button class="btn big" data-a="search">Search</button></div><div id="main"></div><div id="modal"></div>';
+root.innerHTML='<h1 class="top">Egyptian verbs by <span class="sig">Omar</span></h1><div class="srch"><input id="sq" placeholder="Search a verb in Arabic or English"><button class="btn big" data-a="search">Search</button></div><div id="main"></div><div id="modal"></div>';
 document.getElementById('sq').addEventListener('keydown',e=>{if(e.key==='Enter')search()});
 root.addEventListener('click',async e=>{
   const b=e.target.closest('[data-a]');if(!b)return;
